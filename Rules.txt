@@ -1,0 +1,9 @@
+ZERO DAY — PARTICIPANT RULES
+1. Every team receives the same challenge and dataset.
+2. Teams work on their own laptops.
+3. Python, VS Code, Jupyter, Colab and standard ML libraries are allowed.
+4. AI assistance is allowed; teams must understand submitted work.
+5. Do not attempt to access hidden labels, admin systems, or another team's account.
+6. predictions.csv must follow sample_submission.csv exactly.
+7. Final ranking: F1 Score; ties: Recall, then Precision, then earliest valid submission.
+8. Participant screens do not reveal hidden evaluation scores.

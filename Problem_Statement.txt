@@ -1,0 +1,20 @@
+ZERO DAY — QUANTUM HACK 2026
+AI/ML CHALLENGE: FRAUD TRANSACTION DETECTION
+
+Game Master has hidden fraudulent transactions among legitimate digital transactions.
+Build an AI/ML model using train.csv and predict fraud for every row in test.csv.
+
+TEAM FILES
+• train.csv — includes target 'fraud' (0/1)
+• test.csv — target hidden
+• sample_submission.csv — required output format
+
+FINAL SUBMISSION
+predictions.csv containing exactly:
+transaction_id,fraud
+
+EVALUATION
+Primary: F1 Score
+Tie-breakers: Recall → Precision → earliest valid final submission.
+Hidden test labels remain organizer-only.
+AI assistance is allowed, but teams must be able to explain and defend their work.

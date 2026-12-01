@@ -1,0 +1,38 @@
+I’ll write the upgraded script (`solution_v2.py`) with XGBoost, CatBoost and ExtraTrees added. I’ll first check whether I can install XGBoost and CatBoost here to test them.
+
+I can’t install them here because the sandbox has no internet. So I’ll write the script so XGBoost and CatBoost switch on automatically when installed, and I’ll test everything else here.
+
+I wrote `solution_v2.py`, which adds ExtraTrees, XGBoost and CatBoost to the earlier models, and I ran it end to end. I could only test ExtraTrees here. My sandbox has no internet, so XGBoost and CatBoost couldn’t be installed. The CatBoost and XGBoost code is written to their standard APIs but has never been run, so you’ll be the first to run those two parts.
+
+## What the script does
+
+- **Safe loading:** each optional model is smoke-tested first, and if XGBoost or CatBoost is missing or broken, the script skips it instead of crashing.
+- **Shallow, heavily regularized models:** your data is noisy, so XGBoost and CatBoost use depth 2–3 with strong penalties. CatBoost gets `transaction_type` and `device_type` as real categories.
+- **Data-driven blend weights:** the script searches blend weights on the out-of-fold predictions (repeated cross-validation) and keeps logistic regression at 0.3 or more.
+- **No-regression guard:** the new blend replaces my earlier blend (0.7 logistic regression + 0.3 HGB) only if it is clearly better. Otherwise the earlier blend stays, so the new models can only help.
+- **Threshold by flag rate:** it now picks the share of transactions to flag, which keeps every model comparable.
+- **Same safety checks:** the same format validation as before.
+
+## What happened when I ran it
+
+| Model | ROC-AUC | F1 |
+|---|---|---|
+| Logistic regression | 0.766 | 0.343 |
+| HGB | 0.751 | 0.328 |
+| ExtraTrees | 0.740 | 0.316 |
+
+The best blend that included ExtraTrees (0.7 LR + 0.2 HGB + 0.1 ExtraTrees) scored 0.3410 against 0.3407 for the earlier blend. That is not a real gain, so the guard kept the earlier blend. The result is `predictions_v2.csv`, with 290 transactions flagged as fraud (13.2% flagged in the first run, 14.5% here). It differs from the earlier predictions on 25 of 2000 rows, and its expected F1 is still about 0.34.
+
+I can’t promise XGBoost or CatBoost will lift the score, since in my tests the tree models scored below logistic regression. Your laptop will decide, and the guard keeps the run safe either way.
+
+## How to run it
+
+1. Put `solution_v2.py`, `train.csv`, `test.csv` and `sample_submission.csv` in one folder.
+2. Install everything once: `pip install pandas numpy scikit-learn xgboost catboost`. Both extra libraries are optional, so skip any that fail to install.
+3. Open a terminal in that folder and run `python solution_v2.py` (or `python3` / `py`).
+4. The script saves `predictions.csv` in that folder, and that is the file you submit. I named mine `predictions_v2.csv` only so it wouldn’t overwrite the first one.
+5. Read the line starting with `DECISION:` in the output. It says whether the new models were adopted or the earlier blend was kept.
+
+By default it takes 3 seeds × 5 folds. If CatBoost is slow, leave that as is. For a steadier estimate, change `CV_SEEDS` to `(0, 1, 2, 3, 4)`.
+
+If XGBoost throws an error about `__sklearn_tags__`, run `pip install -U xgboost`. The script will also print a disabled message for that model and carry on without it.
